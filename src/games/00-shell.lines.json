@@ -1,7 +1,7 @@
 {
  "lines": {
-  "starter3d.logo": "my-3D2dge",
-  "starter3d.logo.3d": "3D",
+  "starter3d.logo": "my-3D",
+  "starter3d.logo.3d": "worlds",
   "starter3d.prompt": "{key} {word}",
   "starter3d.how.touch": "Tap a game to play it",
   "starter3d.how.pad": "{key:move} + {key:confirm}   {key:options} settings",
@@ -24,8 +24,8 @@
   "action.camera": "Camera"
  },
  "notes": {
-  "starter3d.logo": "The engine's name, as its logo on the title screen: keep it as written.",
-  "starter3d.logo.3d": "The second half of the logo, under the engine's name: the 3D edition. Keep it as short.",
+  "starter3d.logo": "The first half of the my-3Dworlds logo. Keep it as written.",
+  "starter3d.logo.3d": "The second half of the my-3Dworlds logo, on the next line. Keep it as written.",
   "starter3d.prompt": "A button prompt: {key} is the key or button, {word} what it does (a line of its own), e.g. \"J combo\".",
   "starter3d.how.keys": "The title screen's key help: two hints separated by three spaces. {key:move} and {key:confirm} are the player's own keys; keep the fixed key name (M).",
   "starter3d.note.view": "{view} is the camera view's name (iso, top-down); shown in capitals.",
@@ -39,7 +39,7 @@
  },
  "max": {},
  "names": [
-  "my-3D2dge"
+  "my-3Dworlds"
  ],
- "brief": "The my-3D2dge 3D starter: a title menu and one 3D game, a complete slice to copy and change. Its menus and notices are short, arcade-like, mostly in capitals; keep them short, since they sit on a 320 x 240 screen over the 3D picture. The player is unnamed and unseen in the menus; address them with the familiar \"you\" where a line needs one."
+ "brief": "The my-3Dworlds starter: a title menu and one 3D game, a complete slice to copy and change. Its menus and notices are short, arcade-like, mostly in capitals; keep them short, since they sit on a 320 x 240 screen over the 3D picture. The player is unnamed and unseen in the menus; address them with the familiar \"you\" where a line needs one."
 }

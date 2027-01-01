@@ -5,7 +5,6 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { load } from './pin.mjs';
 
-// the engine: the repository's core and its modules, through engine-lib
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const ID = /^[a-z0-9_]+(\.[a-z0-9_]+)*$/;
 const OK = v => (typeof v === 'string' && v !== '') || (!!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length > 0 && Object.values(v).every(s => typeof s === 'string'));
@@ -14,7 +13,7 @@ let ENGINE = null;
 export function engineAll() { if (!ENGINE) ENGINE = load().lang.engineLines(); return ENGINE; }
 /** the 3D engine's lines (its settings), read from its source as data (it needs three.js to run) */
 export function engine3dLines() {
-  const f = join(root, 'engine/my-3d2dge-3d.js'); if (!existsSync(f)) throw new Error('Missing ' + f);
+  const f = join(root, 'engine/my-3dworlds.js'); if (!existsSync(f)) throw new Error('Missing ' + f);
   const src = readFileSync(f, 'utf8'), out = {};
   const grab = (start, end) => { const i = src.indexOf(start); if (i < 0) return null; const j = src.indexOf(end, i); return vm.runInNewContext('(' + src.slice(i + start.length - 1, j + end.length - 1) + ')'); };
   const specs = grab('World3D.SETTINGS = [', '\n];') || [];
@@ -23,7 +22,7 @@ export function engine3dLines() {
   return out;
 }
 export function engineLines() { return { ...engineAll(), ...engine3dLines() }; }
-/** a part's lines file beside it (src/starter3d/30-shooter.js -> 30-shooter.lines.json), or null */
+/** a part's lines file beside it (src/games/30-shooter.js -> 30-shooter.lines.json), or null */
 export function partLines(file) { const f = join(root, file.replace(/\.js$/, '.lines.json')); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null; }
 // Keep duplicate ids only where both parts give the same words.
 export function gameLines(parts) {
@@ -74,7 +73,7 @@ export function putBlock(html, obj, id = 'game-lines') {
 const ISOLATED = /[\u2066-\u2068][^\u2066-\u2069]*\u2069/g;
 /** what turns round in a right-to-left run, outside any isolate: a sign before its number ('+12%' reads '12%+'), a
  *  count over a count with spaces ('1 / 7' reads '7 / 1'), two isolated values side by side ('WASD' reads 'DSAW'): the
- *  names of those found, [] for none. rtlFlips holds every line to it (tools/ed-words.mjs) */
+ *  names of those found, [] for none. rtlFlips holds every line to it */
 export function flips(s) {
   s = String(s); const out = [];
   if (/\u2069[\u2066-\u2068]/.test(s)) out.push('two isolated values side by side');
@@ -85,7 +84,7 @@ export function flips(s) {
 }
 /** the lines that turn round right to left, of lines ({ id: text or plural forms }): [{ id, text (its English), problem
  *  (flips' name for it) }]. Each line as E.t draws it in ar-XB (every blank filled, an isolated value, and E.t's own runs
- *  made: LANG_RUNS, section 6b of engine/my-3d2dge.js; each plural form E.t picks) is held to flips(), and each form as
+ *  made: LANG_RUNS, section 6b of vendor/my-3d2dge/my-3d2dge.js; each plural form E.t picks) is held to flips(), and each form as
  *  written, its blanks isolated values, to flips()'s sign: E.t takes a sign before a blank into the value's run, but a
  *  value filled after it (Emberdeep's TXCAPS) is isolated alone and a translation may write its sign apart, so a signed
  *  value is one blank with its sign in the value the code passes ('{armor} Armor', armor: '+' + NUM(n)), never '+{armor}'

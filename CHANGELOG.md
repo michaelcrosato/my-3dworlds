@@ -1,5 +1,6 @@
 # Changelog
 
-## 0.187.0
+## 1.0.0 (2027-01-01)
 
-Import the two games and their engine from my-3d2dge at the upstream version to check the move before changing the names.
+First independent version of my-3Dworlds. The Action and Shooter pages each play from one downloaded file.
+The 3D engine, its games and its checks now move together. The shared 2D engine is pinned by commit and checksum.

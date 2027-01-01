@@ -1,7 +1,7 @@
-// Vendors the 3D engine's two libraries into vendor/ (docs/ENGINE-3D.md, D27): exact versions, fetched once with npm pack,
+// Vendors the 3D engine's two libraries into vendor/ (docs/ENGINE.md): exact versions, fetched once with npm pack,
 // the files it loads copied out, with their sizes and sha256 checksums in VERSION.json. Its pages then need no network.
 // The versions are pinned on purpose: releases the models know well (the last stable three.js of 2025, Rapier 0.19.3),
-// not the newest. Upgrading is a deliberate change: edit LIBS, run this, update the import map in src/starter3d.template.html.
+// not the newest. Upgrading is a deliberate change: edit LIBS, run this, update the import map in src/game.template.html.
 // Usage: node tools/vendor.mjs           fetch and write vendor/ (needs npm, tar and the network)
 //        node tools/vendor.mjs --check   verify the files on disk against VERSION.json (no network; tools/test-3d.mjs runs it)
 //        node tools/vendor.mjs --engine <full commit | built file>   pin a release or try a local build
@@ -48,7 +48,7 @@ if (args.length === 2 && args[0] === '--engine') {
   console.log('vendor check passed: ' + LIBS.map(L => L.pkg + '@' + L.version).join(', '));
 } else {
   if (args.length) throw new Error('Use --check, --engine <commit or file> or no arguments to refresh the libraries');
-  const tmp = mkdtempSync(join(tmpdir(), 'vendor-3d-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'world-libs-'));
   try {
     for (const L of LIBS) {
       const tgz = execFileSync('npm', ['pack', L.pkg + '@' + L.version, '--silent'], { cwd: tmp }).toString().trim().split('\n').pop();

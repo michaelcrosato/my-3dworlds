@@ -1,15 +1,15 @@
 /*!
-my-3D2dge 3D v0.187.0: real 3D worlds under my-3D2dge games (three.js r182 and Rapier 0.19.3)
-https://github.com/michaelcrosato/my-3d2dge (MIT License)
+my-3Dworlds v1.0.0: real 3D worlds under my-3D2dge games (three.js r182 and Rapier 0.19.3)
+https://github.com/michaelcrosato/my-3dworlds (MIT License)
 
-A 3D world, its physics and its camera under a my-3D2dge game. The 2D engine (engine/my-3d2dge.js) still runs the game:
+A 3D world, its physics and its camera under a my-3D2dge game. The 2D engine (vendor/my-3d2dge/my-3d2dge.js) still runs the game:
 its exact fixed steps, scenes, input, pause menu, settings, touch buttons, sound, the rigs and their moves, the HUD, its
-words (E.t: the page's game-lines, docs/LANGUAGES.md; this engine's settings are lines too, engine.setting.look3d ...). This
+words (E.t: the page's game-lines, my-3d2dge/docs/LANGUAGES.md; this engine's settings are lines too, engine.setting.look3d ...). This
 module simulates and draws the world under the game's clear canvas. Everything is drawn by code: levels written as text,
 textures pixel by pixel, characters by the 2D engine's rigs (as cards, or as 3D puppets on the same joints), props and
 pickups from four shapes. No image, model or sound files.
 
-AGENTS: this header is the whole manual for the 3D side; the API card (API.md; dist/my-3d2dge.js opens with it) covers the
+AGENTS: this header is the whole manual for the 3D side; the API card (my-3d2dge/API.md; vendor/my-3d2dge/my-3d2dge.js opens with it) covers the
 2D side (E.Game, input, rigs, moves, E.font, E.ui, E.Menu, audio). Read the code below to debug it, or to change it (it is yours to change, in any
 way you see fit): its sections start with "/* ===" and a number.
 
@@ -20,15 +20,15 @@ way you see fit): its sections start with "/* ===" and a number.
 <style>html, body { margin: 0; height: 100%; overflow: hidden; background: #000 }</style>
 <div id="stage" style="position:relative;width:100%;height:100%;overflow:hidden">
   <canvas id="view"></canvas><canvas id="screen" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
-<script src="/dist/my-3d2dge.js"></script>                   the 2D engine, a classic script, first
-<script type="module" src="/dist/my-3d2dge-3d.js"></script>  this file
+<script src="/vendor/my-3d2dge/my-3d2dge.js"></script>                   the 2D engine, a classic script, first
+<script type="module" src="/dist/my-3dworlds.js"></script>  this file
 <script type="module" src="game.js"></script>                your game, a module (const E = My3D2dge;)
 Inlined into a page's own script tag instead, this file ends the page at its first closing script tag (this header has
 four): write each with a backslash before its slash, as the build's single files do. Handed on its own, this file goes
-with dist/my-3d2dge.js and vendor/'s three-0.182.0/ and rapier3d-simd-compat-0.19.3/, at the paths above (or the import
+with vendor/my-3d2dge/my-3d2dge.js and vendor/'s three-0.182.0/ and rapier3d-simd-compat-0.19.3/, at the paths above (or the import
 map and the scripts pointed at where they are). Opened from a disk that page stays black, since its paths start at the disk's
 root; with ./ paths the 2D engine loads, and says the page has to be served. A page that opens with a double-click carries the
-libraries in itself, as text a short script makes modules of, as the 3D kits do (dist/kits/my-3d2dge-3d-action.html: the
+libraries in itself, as text a short script makes modules of, as the 3D kits do (dist/my-3dworlds-action.html: the
 scripts marked data-lib and the one after them): a game made from a kit does too.
 
 ## Mental model
@@ -166,7 +166,7 @@ a.vy, a.vz, a.grounded, a.landed (this step), a.fell (dropped below the level), 
   half), e => ...) on actors.
 
 ## Props, platforms and things
-  world.shape(id, x, y, z, { facing, scale, mats, flip, params, solid: true }): a shape (docs/ASSETS.md: an E.SHAPES id,
+  world.shape(id, x, y, z, { facing, scale, mats, flip, params, solid: true }): a shape (my-3d2dge/docs/ASSETS.md: an E.SHAPES id,
   a store set's 'SET:id' after E.addAssets, or an entry) in 3D, from the 2D engine's parts and materials, solid as
   map.solid's box. A reset takes yours away (the legend's stand again); world.shapes holds them; world.remove(s)
   world.crate(x, y, z, yaw), world.barrel(x, y, z): dynamic bodies (z their centre; left out, on the floor); world.knock(p, fromX, fromY, dv, up) throws one;
@@ -264,7 +264,7 @@ import RAPIER from '@dimforge/rapier3d-simd-compat';
  * 1. SETUP  units, helpers, collision groups, the page's renderer (World3D.init)
  * ============================================================================= */
 const E = globalThis.My3D2dge;
-if (!E || !E.Game) throw new Error('my-3D2dge 3D: load the engine (engine/my-3d2dge.js, a classic script) before this module');
+if (!E || !E.Game) throw new Error('my-3Dworlds: load the engine (vendor/my-3d2dge/my-3d2dge.js, a classic script) before this module');
 const { clamp, lerp, TAU } = E;
 /** U: engine units per metre (one floor tile is 16 units: one metre). three.js works in metres with y up */
 const U = 16, T = 16, DEG = Math.PI / 180, OUTLINE = '#0c0818';
@@ -514,7 +514,7 @@ const _m4 = new THREE.Matrix4(), _q0 = new THREE.Quaternion(), _v0 = new THREE.V
 class Level {
   constructor(world, def) {
     const rows = def.rows, legend = Object.assign({}, LEGEND, def.legend);
-    if (!Array.isArray(rows) || !rows.length) throw new Error('my-3D2dge 3D: a level needs rows: an array of strings, one character per 1-metre tile');
+    if (!Array.isArray(rows) || !rows.length) throw new Error('my-3Dworlds: a level needs rows: an array of strings, one character per 1-metre tile');
     const mw = Math.max(...rows.map(r => r.length)), mh = rows.length, n = mw * mh;
     if (rows.some(r => r.length !== mw)) E.warn('3d:rows', 'a level\'s rows are not all the same length: the short ones end in pits');
     Object.assign(this, { world, def, rows, mw, mh, width: mw * T, depth: mh * T, bottom: def.bottom ?? -96 });
@@ -886,7 +886,7 @@ Level.prototype.animateBraziers = function (dt) {
 const TERRAIN_POOL = 220, TERRAIN_BUILDS = 6;
 class Terrain {
   constructor(world, def) {
-    if (typeof def.height !== 'function') throw new Error('my-3D2dge 3D: a terrain needs height: (x, y) => z, the ground\'s height in engine units');
+    if (typeof def.height !== 'function') throw new Error('my-3Dworlds: a terrain needs height: (x, y) => z, the ground\'s height in engine units');
     const cell = def.cell || 32, n = def.chunk || 32, cs = cell * n, size = Array.isArray(def.size) ? def.size : [def.size || 32768, def.size || 32768];
     // chunks across: a power of two, so the quadtree's root covers the map exactly
     const cw = 2 ** Math.ceil(Math.log2(Math.max(1, Math.ceil(Math.max(size[0], size[1]) / cs))));
@@ -1287,7 +1287,7 @@ const THINGS = {
 const THING_R = { coin: 5, gem: 5, heart: 5, key: 5, star: 7, potion: 5, chest: 9, flag: 4, sign: 7, lever: 5, pad: 8, spring: 7 };
 
 /* =============================================================================
- * 5b. SHAPES  the 2D engine's shapes (docs/ASSETS.md: E.SHAPES ids, a store set's 'SET:id', or an entry) in 3D, from the
+ * 5b. SHAPES  the 2D engine's shapes (my-3d2dge/docs/ASSETS.md: E.SHAPES ids, a store set's 'SET:id', or an entry) in 3D, from the
  *     same resolved parts (E.shapeMesh): each kind (an entry with its params, mats and mirror) is one instanced mesh, all
  *     of them in one toon material whose texture is an atlas of the materials' patterns (E.materialTile) at world scale,
  *     so a new kind or placement builds no shader. A solid one gets a fixed collider from the box the 2D engine collides
@@ -1888,8 +1888,8 @@ const OPTIONS = {
 const none = (what, o, names) => { if (E.advise) E.advise(what, o, names, { whole: true }); };
 class World3D {
   constructor(game, o = {}) {
-    if (!PAGE.ready) throw new Error('my-3D2dge 3D: await E.World3D.init(game) (a boot step) before new E.World3D(game, ...)');
-    if (!o.terrain && (!o.level || !o.level.rows)) throw new Error('my-3D2dge 3D: new E.World3D(game, { level: { rows: [...], legend: {...} } }) needs a level written as text (or { terrain: { height: (x, y) => z, ... } }: an open world)');
+    if (!PAGE.ready) throw new Error('my-3Dworlds: await E.World3D.init(game) (a boot step) before new E.World3D(game, ...)');
+    if (!o.terrain && (!o.level || !o.level.rows)) throw new Error('my-3Dworlds: new E.World3D(game, { level: { rows: [...], legend: {...} } }) needs a level written as text (or { terrain: { height: (x, y) => z, ... } }: an open world)');
     /** game: the 2D engine's game that runs it; scene: its three.js scene (add your own meshes: E.THREE); o: its options */
     none('E.World3D', o, OPTIONS.world); none('the camera of E.World3D', o.camera, OPTIONS.camera);
     this.game = game; this.o = o; this.scene = new THREE.Scene(); this._owned = []; this._mats = new Map(); this._objMats = new Set();

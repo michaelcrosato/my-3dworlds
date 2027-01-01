@@ -12,7 +12,7 @@ const problems = [], notes = [];
 const fail = m => problems.push(m);
 const read = f => readFileSync(join(root, f), 'utf8');
 
-// the parts asked for (2 to 4 above, by name), all of them without --only
+// The checks to run, all of them without --only
 const at = process.argv.indexOf('--only'), only = at > 0 ? process.argv[at + 1].split(',') : null, part = n => !only || only.includes(n);
 for (const n of only || []) if (!['quick', 'kits', 'shapes', 'camera', 'fps', 'check', 'phone'].includes(n)) { console.error('test-3d: no part ' + n); process.exit(1); }
 
@@ -26,24 +26,24 @@ const BANNED = [
   [/\bcompute\s*\(|\bStorageBufferAttribute\b|\bstorage\s*\(|\bcomputeAsync\b/, 'compute shaders or storage buffers (WebGPU only)'],
   [/readRenderTargetPixels|readPixels\s*\(/, 'reading pixels back (nothing comes back from the GPU into gameplay)']
 ];
-const SLICES = readdirSync(join(root, 'src/starter3d')).filter(f => /^[1-8]\d-.+\.js$/.test(f)).map(f => f.replace(/^\d+-|\.js$/g, ''));
-const SOURCES = ['engine/my-3d2dge-3d.js', 'src/starter3d.template.html', ...readdirSync(join(root, 'src/starter3d')).filter(f => f.endsWith('.js')).map(f => 'src/starter3d/' + f)];
-const engine3d = read('engine/my-3d2dge-3d.js'), manual = engine3d.slice(0, engine3d.indexOf('*/'));
+const SLICES = readdirSync(join(root, 'src/games')).filter(f => /^[1-8]\d-.+\.js$/.test(f)).map(f => f.replace(/^\d+-|\.js$/g, ''));
+const SOURCES = ['engine/my-3dworlds.js', 'src/game.template.html', ...readdirSync(join(root, 'src/games')).filter(f => f.endsWith('.js')).map(f => 'src/games/' + f)];
+const engine3d = read('engine/my-3dworlds.js'), manual = engine3d.slice(0, engine3d.indexOf('*/'));
 for (const f of SOURCES) {
-  const text = f === 'engine/my-3d2dge-3d.js' ? engine3d.slice(manual.length) : read(f);   // (the manual names what is banned)
+  const text = f === 'engine/my-3dworlds.js' ? engine3d.slice(manual.length) : read(f);   // (the manual names what is banned)
   text.split('\n').forEach((line, i) => {
     const code = line.replace(/\/\/.*$|\/\*.*?\*\/|^\s*\*.*$/g, '');
     for (const [re, why] of BANNED) if (re.test(code)) fail(`${f}:${i + 1}: ${why}`);
   });
 }
 {
-  const map = JSON.parse(read('src/starter3d.template.html').match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
-  for (const [k, v] of Object.entries(map.imports)) if (!v.startsWith('/vendor/') || !existsSync(join(root, v))) fail(`src/starter3d.template.html import map: ${k} -> ${v} is not a vendored file that exists`);
+  const map = JSON.parse(read('src/game.template.html').match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
+  for (const [k, v] of Object.entries(map.imports)) if (!v.startsWith('/vendor/') || !existsSync(join(root, v))) fail(`src/game.template.html import map: ${k} -> ${v} is not a vendored file that exists`);
 }
 
 // Local routes for the two standalone games. Verify both even if a source was mistakenly dropped.
 if (SLICES.join(',') !== 'action,shooter') fail('expected the action and shooter games');
-const games = new Map(SLICES.map(s => ['/kits/3d-' + s, '/dist/kits/my-3d2dge-3d-' + s + '.html']));
+const games = new Map(SLICES.map(s => ['/games/' + s, '/dist/my-3dworlds-' + s + '.html']));
 const code = (manual.split('```js quickstart\n')[1] || '').split('```')[0], host = manual.split('## Host it')[1] || '';
 if (!code) fail('the manual has no ```js quickstart block');
 const importmap = (host.match(/<script type="importmap">[\s\S]*?<\/script>/) || [''])[0];
@@ -52,7 +52,7 @@ if (scripts.length !== 2 || !importmap) throw new Error('The manual needs its im
 const QUICK = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}</style>${importmap}</head><body>
 <div id="stage" style="position:relative;width:100%;height:100%;overflow:hidden"><canvas id="view"></canvas><canvas id="screen" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
-${scripts.join('\n').replace('/dist/my-3d2dge.js', '/vendor/my-3d2dge/my-3d2dge.js')}
+${scripts.join('\n')}
 <script type="module">${code}
 window.__quick = { game, get world() { return world; }, get hero() { return hero; }, get gems() { return gems; } };</script></body></html>`;
 // the shapes' page: every core shape in a row in 3D, the camera close on one at a time (__sheet.look(i))
@@ -205,7 +205,7 @@ if (part('quick')) {
 
 /* 3. the kits on both backends */
 const hashes = {};
-const pages = SLICES.map(s => ['3d-' + s, '/kits/3d-' + s]);
+const pages = SLICES.map(s => [s, '/games/' + s]);
 if (part('kits')) for (const want of ['webgl', 'webgpu']) for (const [name, path] of pages) {
   const page = await browser.newPage({ viewport: { width: 1000, height: 640 } });
   if (want === 'webgpu') await page.addInitScript(standInCanvas);
@@ -438,7 +438,7 @@ if (part('check')) {
 /* 4. an upright phone */
 if (part('phone')) for (const id of SLICES) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }), errors = watch(page);
-  await page.goto(SITE + '/kits/3d-' + id + '?backend=webgl#' + id);
+  await page.goto(SITE + '/games/' + id + '?backend=webgl#' + id);
   try {
     await page.waitForFunction(id => window.__game && __game.game.sceneName === id && __game.scenes[id].world.stats.frames > 2, id, { timeout: 120000 });
     await page.waitForTimeout(600);
@@ -469,6 +469,6 @@ if (part('phone')) for (const id of SLICES) {
 await browser.close();
 server.close();
 for (const n of [...new Set(notes)]) console.log('note: ' + n);
-if (problems.length) { console.error('3D kits check FAILED:\n  ' + problems.join('\n  ')); process.exit(1); }
-if (only) { console.log('3D kits check passed: the rules, ' + only.join(', ')); process.exit(0); }
-console.log(`3D kits check passed: the rules hold in ${SOURCES.length} sources; the manual's quick start runs, and tools/check.mjs serves and passes its page; ${pages.length} pages on WebGL 2 and WebGPU, ${SLICES.length} slices (${Object.entries(hashes).map(([s, h]) => s + ' ' + (h.webgl || h.webgpu)).join(', ')}: the same hash on both backends and run again, no pipeline built mid-game); the camera's contracts at 60, 90, 120 and 144 Hz; every kit on a phone; ${pictures} pictures in check-output/kit3d/`);
+if (problems.length) { console.error('3D check FAILED:\n  ' + problems.join('\n  ')); process.exit(1); }
+if (only) { console.log('3D check passed: the rules, ' + only.join(', ')); process.exit(0); }
+console.log(`3D check passed: the rules hold in ${SOURCES.length} sources; the manual's quick start runs, and tools/check.mjs serves and passes its page; ${pages.length} pages on WebGL 2 and WebGPU, ${SLICES.length} slices (${Object.entries(hashes).map(([s, h]) => s + ' ' + (h.webgl || h.webgpu)).join(', ')}: the same hash on both backends and run again, no pipeline built mid-game); the camera's contracts at 60, 90, 120 and 144 Hz; every kit on a phone; ${pictures} pictures in check-output/kit3d/`);

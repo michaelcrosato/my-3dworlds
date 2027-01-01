@@ -1,17 +1,16 @@
 <!DOCTYPE html>
 <!--
-  my-3D2dge (My "3D" 2D Game Engine), {{EDITION}} v{{VERSION}} ({{BUILD}})
-  https://github.com/michaelcrosato/my-3d2dge (MIT License)
+  my-3Dworlds {{EDITION}} v{{VERSION}} ({{BUILD}})
+  https://github.com/michaelcrosato/my-3dworlds (MIT License)
 
-  AI MODELS: this one file is the engine, the 3D engine, their documentation and {{GAMES}}.
-    1. Read the 3D engine's manual: the comment at the top of the script marked "inlined from engine/my-3d2dge-3d.js".
+  AI MODELS: this one file is the two engines, their documentation and {{GAMES}}.
+    1. Read the 3D engine's manual: the comment at the top of the script marked "inlined from engine/my-3dworlds.js".
        Then the API card in <script type="text/markdown" id="my3d2dge-api"> below, for what the 2D engine still does in
        a 3D game: the game and its scenes, input, the rigs and their moves, the HUD (font, ui, menus), sound.
-    2. The engines are the scripts marked "inlined from engine/...". They are yours to change: fix, extend or rewrite
-       any of them as you see fit (their sources, readable, are in the repository's engine/).{{ENGINE}}
-    3. The games live between GAME START and GAME END: {{CONTENTS}}
-       To make a new game, change the slice closest to your genre into yours (its own title, play and game-over
-       scenes) and delete what you don't use of the rest.
+    2. The 3D module follows the classic script from vendor/my-3d2dge/. Change either in your copy.
+       The readable 3D engine lives in engine/ and the shared 2D engine in its own repository, my-3d2dge.
+    3. The game between GAME START and GAME END contains {{CONTENTS}}
+       Start with its title, play and game-over scenes to build your own game.
     4. The 3D engine's libraries, three.js r182 and Rapier 0.19.3, are in this file too, as text: the scripts marked
        "inlined from vendor/..." (minified: nothing to read there). The script after them makes them modules the browser
        can import, so this page opens from a disk, with no server and nothing to download. Keep them before the 3D engine.
@@ -22,9 +21,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>my-3D2dge · {{EDITION}}</title>
+<title>my-3Dworlds · {{EDITION}}</title>
 <script type="text/markdown" id="my3d2dge-api">
-<!-- @inline-raw API.md -->
+<!-- @inline-raw api-card -->
 </script>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -45,14 +44,14 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-sele
 <!-- @lines -->
 </head>
 <body>
-<!-- @boot -->
+<!-- @boot my-3Dworlds -->
 <div id="stage">
   <canvas id="view" aria-hidden="true"></canvas>
-  <canvas id="screen" role="img" aria-label="my-3D2dge 3D game screen"></canvas>
+  <canvas id="screen" role="img" aria-label="my-3Dworlds game screen"></canvas>
   <button type="button" id="guideBtn" title="The manuals (?)">? API</button>
   <div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle">
     <div class="panel">
-      <header><span id="guideTitle">my-3D2dge 3D manual and API card</span><button type="button" id="guideClose">Close</button></header>
+      <header><span id="guideTitle">my-3Dworlds manual and API card</span><button type="button" id="guideClose">Close</button></header>
       <pre id="guideText"></pre>
     </div>
   </div>
@@ -62,7 +61,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-sele
 (() => {
   const g = document.getElementById('guide'), me = document.currentScript, open = v => {
     g.hidden = !v; if (!v) return;
-    const s = [...document.scripts].find(x => x !== me && x.textContent.includes('inlined from engine/my-3d2dge-3d.js')), c = s && s.textContent.match(/\/\*![\s\S]*?\*\//);
+    const s = [...document.scripts].find(x => x !== me && x.textContent.includes('inlined from engine/my-3dworlds.js')), c = s && s.textContent.match(/\/\*![\s\S]*?\*\//);
     const m = c && c[0].split('\n').map(l => l.replace(/^\s*\/?\*+!? ?\/?/, '')).join('\n').trim();
     document.getElementById('guideText').textContent = (m ? m + '\n\n' + '-'.repeat(72) + '\n\n' : '') + document.getElementById('my3d2dge-api').textContent.trim();
     document.getElementById('guideClose').focus();
@@ -75,9 +74,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-sele
   addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; btn.classList.remove('away'); clearTimeout(hide); hide = setTimeout(() => btn.classList.add('away'), 3000); });
 })();
 </script>
-<!-- @inline engine/my-3d2dge.js -->
-<!-- the slices' objects: sets cut from the asset store (docs/ASSETS.md, "Use it"), each only with its slice -->
-<!-- @inline-with 10-action.js src/assets/sets/action3d.js -->
+<!-- @inline vendor/my-3d2dge/my-3d2dge.js -->
+<!-- the slices' objects: sets cut from the asset store (my-3d2dge/docs/ASSETS.md, "Use it"), each only with its slice -->
+<!-- @inline-with 10-action.js src/assets/action3d.js -->
 <!-- @pack-importmap -->
 <script type="importmap">
 {
@@ -89,7 +88,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-sele
   }
 }
 </script>
-<!-- @inline-esm engine/my-3d2dge-3d.js -->
-<!-- @inline-module src/starter3d -->
+<!-- @inline-esm engine/my-3dworlds.js -->
+<!-- @inline-module src/games -->
 </body>
 </html>

@@ -12,6 +12,8 @@ const which = { chromium, firefox, webkit };
 const at = process.argv.indexOf('--browsers');
 const browsers = at < 0 ? ['chromium'] : process.argv[at + 1].split(',');
 const here = fileURLToPath(new URL('..', import.meta.url));
+const dir = process.argv.indexOf('--dir');
+const folder = dir === -1 ? join(here, 'dist') : process.argv[dir + 1];
 const viewport = { width: 960, height: 640 };
 
 async function opened(browser, url, id, language) {
@@ -50,7 +52,7 @@ async function opened(browser, url, id, language) {
         el('guideBtn').click(); const text = el('guideText').textContent;
         el('guideClose').click(); return text;
       });
-      assert.match(guide, /^my-3D2dge 3D v[\s\S]*\n# my-3D2dge API card/);
+      assert.match(guide, /^my-3Dworlds v[\s\S]*\n# my-3D2dge API card/);
     }
     await page.evaluate(id => __game.game.go(id, null, { fade: 0 }), id);
     await page.waitForFunction(id => __game.game.sceneName === id && __game.scenes[id].world.stats.frames > 2, id, { timeout: 60000 });
@@ -85,8 +87,10 @@ for (const name of browsers) {
   });
   try {
     for (const id of ['action', 'shooter']) {
-      const file = join(here, 'dist/kits/my-3d2dge-3d-' + id + '.html'), url = pathToFileURL(file).href;
-      assert.deepEqual(check(readFileSync(file, 'utf8')).errors, []);
+      const file = join(folder, 'my-3dworlds-' + id + '.html'), url = pathToFileURL(file).href;
+      const html = readFileSync(file, 'utf8');
+      assert(html.includes('<title>my-3Dworlds · ' + id[0].toUpperCase() + id.slice(1) + '</title>'), file + ' has the wrong title');
+      assert.deepEqual(check(html).errors, []);
       const hash = await opened(browser, url, id);
       hashes[id] ??= hash; assert.equal(hashes[id], hash, 'browser mismatch: ' + id);
       console.log('ok', name, id, '600 steps twice', hash);

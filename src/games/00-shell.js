@@ -1,17 +1,15 @@
 /* ============================== GAME START ==============================
- * MY-3D2DGE 3D STARTER: a title menu and a 3D slice (a 3D genre kit file holds one of those below). Each is a complete
- * small 3D game, written to be copied and changed: its own header (below this shell) says what it plays, its keys and touch
- * controls, its deep links and how it works. The 3D engine's manual (the header of engine/my-3d2dge-3d.js) says how a
+ * MY-3DWORLDS. Each page has a title menu and a complete game. Its header below this shell explains the game, its keys and touch
+ * controls, its deep links and how it works. The 3D engine's manual (the header of engine/my-3dworlds.js) says how a
  * game runs on a 3D world: E.Game as in 2D with bg: null, world.step(dt) in update, world.draw(r) then the HUD in draw.
  * THE SHELL'S KEYS: M mutes; in a slice whose camera follows the game's view, V changes the view, [ ] turn it and 0
  * resets it (the wheel, - and = zoom where the scene allows); the pause menu's Display has the 3D settings
  * (characters as cards or puppets, the picture's resolution, shadows).
- * To make your own game: change the slice closest to your genre into yours, with its own title, play and game-over
- * scenes, and delete the slices you do not use; this shell (the game, its scenes, the boot steps) stays unless you replace
- * it. Deep links: #<slice> starts a slice, #<slice>/<part> jumps into a part.
+ * Start your game with the title, play and game-over scenes. This shell sets up the game, the scenes and boot steps.
+ * Deep links: #<slice> starts a game, #<slice>/<part> jumps into a part.
  * WORDS: every word a player reads is a line in the page's game-lines block (in <head>), shown with E.t('id', values), so
  * the game can be played in any language a translation adds (AI Hub Languages v1; ?lang=en-XA, zh-XC or ar-XB test it).
- * Each part's lines live beside it in the repo (src/starter3d/<part>.lines.json); the build writes the block.
+ * Each part's lines live beside it in the repo (src/games/<part>.lines.json); the build writes the block.
  * ======================================================================== */
 const E = My3D2dge, W3 = E.World3D, { clamp, lerp, approach, TAU } = E;
 

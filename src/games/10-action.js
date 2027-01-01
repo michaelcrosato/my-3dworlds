@@ -54,9 +54,9 @@ const ACTION = (() => {
       '#t....................................t#',
       '########################################'],
     legend: { '=': { floor: 8 }, '^': { stairs: 's', floor: 8 }, 'v': { stairs: 'n', floor: 8 }, h: { mark: 'hero' },
-      // shapes (E.SHAPES, docs/ASSETS.md) stand on their tiles: bookcases and benches along the north wall, sacks, an anvil
+      // shapes (E.SHAPES, my-3d2dge/docs/ASSETS.md) stand on their tiles: bookcases and benches along the north wall, sacks, an anvil
       K: { shape: 'bookcase' }, b: { shape: 'bench' }, k: { shape: 'sack', facing: 1 }, a: { shape: 'anvil', facing: .4 },
-      // a dungeon barrel from the asset store, cut into the page's 'action3d' set (src/assets/sets/action3d.js); the core's without it
+      // a dungeon barrel from the asset store, cut into the page's 'action3d' set (src/assets/action3d.js); the core's without it
       r: { shape: E.addAssets((window.ASSETS || {}).action3d || { set: 'action3d' }).shapes.length ? 'action3d:barrel' : 'barrel', facing: .5 } }
   };
 

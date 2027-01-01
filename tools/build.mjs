@@ -7,8 +7,8 @@ import { blockHTML, gameLines } from './lines.mjs';
 import { checkEngine } from './pin.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ENGINE = 'engine/my-3d2dge-3d.js', CORE = 'vendor/my-3d2dge/my-3d2dge.js', GAMES = 'src/starter3d';
-const DIST = 'dist/kits/my-3d2dge-3d-', MODULE = 'dist/my-3d2dge-3d.js';
+const ENGINE = 'engine/my-3dworlds.js', CORE = 'vendor/my-3d2dge/my-3d2dge.js', GAMES = 'src/games';
+const DIST = 'dist/my-3dworlds-', MODULE = 'dist/my-3dworlds.js';
 const read = file => readFileSync(join(root, file), 'utf8');
 const safe = text => text.replace(/<\/script/gi, tag => '<\\/' + tag.slice(2));
 const write = (file, src) => {
@@ -19,13 +19,13 @@ const write = (file, src) => {
 
 /** the sections of a source, as lines for a reader to go to: '  9093 17c. Mover' (at: the lines that stand before the source) */
 const sectionLines = (src, at) => src.split('\n').flatMap((l, i, L) => {
-  const sec = /^\/\* ={10,}/.test(L[i - 1] || '') && /^ \* (\d+[a-z]?)\. (.+?)(?:\s{2,}.*)?$/.exec(l), mod = /^my-3D2dge module ([A-Z-]+) v[\d.]+: (.+)$/.exec(l);
-  return sec ? [`${String(at + i + 1).padStart(6)} ${sec[1]}. ${sec[2].trim()}`] : mod ? [`${String(at + i + 1).padStart(6)} module ${mod[1].toLowerCase()}: ${mod[2]}`] : [];
+  const sec = /^\/\* ={10,}/.test(L[i - 1] || '') && /^ \* (\d+[a-z]?)\. (.+?)(?:\s{2,}.*)?$/.exec(l);
+  return sec ? [`${String(at + i + 1).padStart(6)} ${sec[1]}. ${sec[2].trim()}`] : [];
 });
 /** a source with its sections' lines written at the end of its first comment, its manual (open: that comment without its end) */
 const withSections = (open, rest, close = '*/') => {
   const n = sectionLines(rest, 0).length, at = open.split('\n').length + 3 + n + 1;   // (the list's own lines come before the source)
-  return [open, '', '## Sections of this file', 'The line each starts on; the comment there is its manual.', ...sectionLines(rest, at), close, rest].join('\n');
+  return [open, '', '## Sections of this file', 'Each section starts with its own manual.', ...sectionLines(rest, at), close, rest].join('\n');
 };
 
 const LIB_LOADER = `<script>
@@ -58,7 +58,6 @@ function packImportmap(imports) {
   });
   return [...out, LIB_LOADER].join('\n');
 }
-/** an attribute's value: its & and " written as entities */
 
 // Keep the 2D manual available in the page, without a second copy in its script.
 function splitCore(text) {
@@ -92,20 +91,22 @@ const games = {
 const names = readdirSync(join(root, GAMES)).filter(f => f.endsWith('.js')).sort();
 const script = (file, code, mod = false) =>
   `<script${mod ? ' type="module"' : ''}>\n/* ---- inlined from ${file} ---- */\n${safe(code)}\n</script>`;
-for (const file of names.filter(f => /^[1-8]\d-/.test(f))) {
+const slices = names.filter(f => /^[1-8]\d-/.test(f));
+if (slices.length !== Object.keys(games).length) throw new Error('Expected one source for every game');
+for (const file of slices) {
   const id = file.replace(/^\d+-|\.js$/g, '');
   if (!games[id]) throw new Error('Describe ' + id + ' in tools/build.mjs');
   const parts = names.filter(f => /^(00|9)/.test(f) || f === file);
   const files = parts.map(f => GAMES + '/' + f);
   const links = new Set([...read(GAMES + '/' + file).split(/\*\/\s*$/m)[0].matchAll(new RegExp('#' + id + '/[a-z0-9]+', 'g'))].map(m => m[0]));
-  const vars = { EDITION: '3D ' + id + ' kit', VERSION: version, BUILD: 'dev-build', GAMES: 'one complete game',
-    CONTENTS: 'a title and ' + games[id] + '.', ENGINE: '', LINKS: 'Deep links: ' + ['#' + id, ...links].join(', ') };
-  let html = read('src/starter3d.template.html').replace(/\{\{(\w+)\}\}/g, (all, k) => vars[k] ?? all);
+  const vars = { EDITION: id[0].toUpperCase() + id.slice(1), VERSION: version, BUILD: 'dev-build', GAMES: 'one complete game',
+    CONTENTS: 'a title and ' + games[id] + '.', LINKS: 'Deep links: ' + ['#' + id, ...links].join(', ') };
+  let html = read('src/game.template.html').replace(/\{\{(\w+)\}\}/g, (all, k) => vars[k] ?? all);
   html = html.replace(/<!-- @boot ?(.*?) -->/g, (_, label) => bootSplash(label.trim()));
   html = html.replace('<!-- @lines -->', () => blockHTML(gameLines(files)));
   html = html.replace(/<!-- @inline-with (\S+) (\S+) -->/g, (_, part, path) => parts.includes(part) ? `<!-- @inline ${path} -->` : '');
-  html = html.replace('<!-- @inline-raw API.md -->', () => safe(card));
-  html = html.replace(/<!-- @inline (\S+) -->/g, (_, path) => path === 'engine/my-3d2dge.js' ? script(CORE, core) : script(path, read(path)));
+  html = html.replace('<!-- @inline-raw api-card -->', () => safe(card));
+  html = html.replace(/<!-- @inline (\S+) -->/g, (_, path) => script(path, path === CORE ? core : read(path)));
   html = html.replace(/<!-- @inline-esm (\S+) -->/g, (_, path) => {
     if (path !== ENGINE) throw new Error('Unexpected ES module ' + path);
     return script(path, engine, true);
@@ -114,7 +115,7 @@ for (const file of names.filter(f => /^[1-8]\d-/.test(f))) {
     if (dir !== GAMES) throw new Error('Unexpected game directory ' + dir);
     return script(`${dir} (${parts.join(', ')})`, files.map(read).join('\n'), true);
   });
-  if (/<!-- @(?!pack-importmap)[\w-]+ |\{\{[A-Z_]+\}\}/.test(html)) throw new Error('Unfilled directive in ' + file);
   html = html.replace(/<!-- @pack-importmap -->\s*<script type="importmap">([\s\S]*?)<\/script>/, (_, map) => packImportmap(JSON.parse(map).imports));
+  if (/<!-- @[\w-]+ |\{\{[A-Z_]+\}\}/.test(html)) throw new Error('Unfilled directive in ' + file);
   write(DIST + id + '.html', html);
 }
