@@ -1,0 +1,3 @@
+# The main branch build and the upstream files are tracked. Review their sources instead.
+/dist/** -diff linguist-generated
+/vendor/** -diff linguist-vendored

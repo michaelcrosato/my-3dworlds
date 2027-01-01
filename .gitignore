@@ -1,0 +1,12 @@
+node_modules
+check-output/
+.cache/
+.env*
+*.log
+*.tmp
+.DS_Store
+*:Zone.Identifier
+.claude/worktrees/
+.claude/settings.local.json
+CLAUDE.local.md
+AGENTS.override.md
