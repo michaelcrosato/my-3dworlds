@@ -1,0 +1,15 @@
+{
+  "repository": "michaelcrosato/my-3d2dge",
+  "commit": "e0358c74558dfea34e95c418ab5c52a1aaa55662",
+  "version": "0.187.0",
+  "files": {
+    "my-3d2dge.js": {
+      "bytes": 4099021,
+      "sha256": "fbb5fab2781e489958b740a7327ff3ac1ff52488a4e734dcebd072f69b362d5c"
+    },
+    "LICENSE": {
+      "bytes": 1072,
+      "sha256": "c2dc82a5e44da313c93eb50e9c932d1736fb062902ba0f9c2d7c11cd137b2d27"
+    }
+  }
+}

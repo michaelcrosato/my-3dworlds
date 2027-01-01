@@ -1,0 +1,3 @@
+# Search the source. Name a specific generated or vendored file to search it.
+/dist/
+/vendor/

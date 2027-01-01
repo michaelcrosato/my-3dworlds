@@ -1,0 +1,20 @@
+{
+  "name": "my-3dworlds",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A 3D engine and two standalone games for the browser.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/michaelcrosato/my-3dworlds.git"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "npm run build && node tools/version.mjs --check && node tools/vendor.mjs --check && node tools/quick-check.mjs && node tools/test-pages.mjs && node tools/test-3d.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "terser": "5.51.4"
+  }
+}
